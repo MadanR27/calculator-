@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator with Keyboard Support</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .calculator {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            width: 320px;
+        }
+        
+        .display {
+            width: 100%;
+            padding: 20px;
+            font-size: 32px;
+            text-align: right;
+            margin-bottom: 20px;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            background: #f8f9fa;
+            color: #333;
+            word-break: break-all;
+            min-height: 60px;
+            font-weight: 500;
+        }
+        
+        .keyboard-hint {
+            font-size: 12px;
+            color: #999;
+            text-align: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        
+        button {
+            padding: 20px;
+            font-size: 18px;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            position: relative;
+        }
+        
+        button.number {
+            background-color: #667eea;
+        }
+        
+        button.number:hover,
+        button.number.active {
+            background-color: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        button.operator {
+            background-color: #764ba2;
+        }
+        
+        button.operator:hover,
+        button.operator.active {
+            background-color: #653a8a;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(118, 75, 162, 0.4);
+        }
+        
+        button.equals {
+            background-color: #f093fb;
+            grid-column: span 2;
+        }
+        
+        button.equals:hover,
+        button.equals.active {
+            background-color: #e080e8;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(240, 147, 251, 0.4);
+        }
+        
+        button.clear {
+            background-color: #ff6b6b;
+            grid-column: span 2;
+        }
+        
+        button.clear:hover,
+        button.clear.active {
+            background-color: #ff5252;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .key-label {
+            position: absolute;
+            bottom: 2px;
+            right: 5px;
+            font-size: 10px;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator">
+        <div class="keyboard-hint">
+           <h1>Calculator </h1> 
+        </div>
+        <input type="text" class="display" id="display" placeholder="0" readonly>
+        <div class="buttons">
+            <button class="clear" id="btn-clear" onclick="clearDisplay()">
+                C
+                <span class="key-label">Del/C</span>
+            </button>
+            <button class="operator" id="btn-divide" onclick="appendOperator('/')">
+                ÷
+                <span class="key-label">/</span>
+            </button>
+            <button class="operator" id="btn-multiply" onclick="appendOperator('*')">
+                ×
+                <span class="key-label">*</span>
+            </button>
+            <button class="operator" id="btn-backspace" onclick="backspace()">
+                ⌫
+                <span class="key-label">⌫</span>
+            </button>
+            
+            <button class="number" id="btn-7" onclick="appendNumber('7')">
+                7
+                <span class="key-label">7</span>
+            </button>
+            <button class="number" id="btn-8" onclick="appendNumber('8')">
+                8
+                <span class="key-label">8</span>
+            </button>
+            <button class="number" id="btn-9" onclick="appendNumber('9')">
+                9
+                <span class="key-label">9</span>
+            </button>
+            <button class="operator" id="btn-subtract" onclick="appendOperator('-')">
+                −
+                <span class="key-label">−</span>
+            </button>
+            
+            <button class="number" id="btn-4" onclick="appendNumber('4')">
+                4
+                <span class="key-label">4</span>
+            </button>
+            <button class="number" id="btn-5" onclick="appendNumber('5')">
+                5
+                <span class="key-label">5</span>
+            </button>
+            <button class="number" id="btn-6" onclick="appendNumber('6')">
+                6
+                <span class="key-label">6</span>
+            </button>
+            <button class="operator" id="btn-add" onclick="appendOperator('+')">
+                +
+                <span class="key-label">+</span>
+            </button>
+            
+            <button class="number" id="btn-1" onclick="appendNumber('1')">
+                1
+                <span class="key-label">1</span>
+            </button>
+            <button class="number" id="btn-2" onclick="appendNumber('2')">
+                2
+                <span class="key-label">2</span>
+            </button>
+            <button class="number" id="btn-3" onclick="appendNumber('3')">
+                3
+                <span class="key-label">3</span>
+            </button>
+            <button class="operator" id="btn-toggle-sign" onclick="toggleSign()">
+                +/−
+                <span class="key-label">~</span>
+            </button>
+            
+            <button class="number" id="btn-0" style="grid-column: span 2;" onclick="appendNumber('0')">
+                0
+                <span class="key-label">0</span>
+            </button>
+            <button class="number" id="btn-decimal" onclick="appendDecimal()">
+                .
+                <span class="key-label">.</span>
+            </button>
+            <button class="equals" id="btn-equals" onclick="calculate()">
+                =
+                <span class="key-label">= / ⏎</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let display = document.getElementById('display');
+        let expression = '';
+
+        // Button references for keyboard feedback
+        const buttonMap = {
+            '0': 'btn-0',
+            '1': 'btn-1',
+            '2': 'btn-2',
+            '3': 'btn-3',
+            '4': 'btn-4',
+            '5': 'btn-5',
+            '6': 'btn-6',
+            '7': 'btn-7',
+            '8': 'btn-8',
+            '9': 'btn-9',
+            '+': 'btn-add',
+            '-': 'btn-subtract',
+            '*': 'btn-multiply',
+            '/': 'btn-divide',
+            '.': 'btn-decimal',
+            '=': 'btn-equals',
+            'Enter': 'btn-equals',
+            'Backspace': 'btn-backspace',
+            'Delete': 'btn-clear',
+            'c': 'btn-clear',
+            'C': 'btn-clear',
+        };
+
+        function appendNumber(num) {
+            if (display.value === 'Error') {
+                display.value = '';
+            }
+            display.value += num;
+            expression += num;
+        }
+
+        function appendOperator(op) {
+            if (display.value === 'Error') {
+                display.value = '';
+                expression = '';
+            }
+            if (display.value && !isLastCharOperator()) {
+                display.value += op;
+                expression += op;
+            }
+        }
+
+        function isLastCharOperator() {
+            const lastChar = display.value.slice(-1);
+            return ['+', '-', '*', '/'].includes(lastChar);
+        }
+
+        function appendDecimal() {
+            if (display.value === 'Error') {
+                display.value = '';
+                expression = '';
+            }
+            // Get the last number in the expression
+            const lastNumber = display.value.split(/[\+\-\*\/]/).pop();
+            if (!lastNumber.includes('.')) {
+                display.value += '.';
+                expression += '.';
+            }
+        }
+
+        function toggleSign() {
+            if (display.value && display.value !== 'Error') {
+                let currentValue = parseFloat(display.value);
+                display.value = -currentValue;
+                expression = display.value.toString();
+            }
+        }
+
+        function backspace() {
+            if (display.value !== 'Error') {
+                display.value = display.value.slice(0, -1);
+                expression = expression.slice(0, -1);
+            }
+        }
+
+        function clearDisplay() {
+            display.value = '';
+            expression = '';
+        }
+
+        function calculate() {
+            try {
+                let result = eval(expression);
+                display.value = result;
+                expression = result.toString();
+            } catch (error) {
+                display.value = 'Error';
+                expression = '';
+            }
+        }
+
+        // Keyboard event listener
+        document.addEventListener('keydown', function(event) {
+            const key = event.key;
+
+            // Prevent default behavior for calculator keys
+            if (['/', '*', '-', '+', 'Enter', 'Backspace', 'Delete'].includes(key)) {
+                event.preventDefault();
+            }
+
+            // Add visual feedback
+            if (buttonMap[key]) {
+                const button = document.getElementById(buttonMap[key]);
+                if (button) {
+                    button.classList.add('active');
+                }
+            }
+
+            // Handle keyboard input
+            if (/^\d$/.test(key)) {
+                appendNumber(key);
+            } else if (key === '+') {
+                appendOperator('+');
+            } else if (key === '-') {
+                appendOperator('-');
+            } else if (key === '*') {
+                appendOperator('*');
+            } else if (key === '/') {
+                appendOperator('/');
+            } else if (key === '.') {
+                appendDecimal();
+            } else if (key === 'Enter' || key === '=') {
+                calculate();
+            } else if (key === 'Backspace') {
+                backspace();
+            } else if (key === 'Delete' || key.toLowerCase() === 'c') {
+                clearDisplay();
+            } else if (key === '~' || key === '_') {
+                toggleSign();
+            }
+        });
+
+        // Remove visual feedback on key release
+        document.addEventListener('keyup', function(event) {
+            const key = event.key;
+            if (buttonMap[key]) {
+                const button = document.getElementById(buttonMap[key]);
+                if (button) {
+                    button.classList.remove('active');
+                }
+            }
+        });
+
+        // Remove visual feedback when mouse leaves button
+        document.querySelectorAll('button').forEach(button => {
+            button.addEventListener('mouseleave', function() {
+                this.classList.remove('active');
+            });
+        });
+    </script>
+</body>
+</html>
